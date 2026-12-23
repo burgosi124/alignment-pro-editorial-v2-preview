@@ -11,6 +11,8 @@
   /* ---------------- Spanish dictionary (EN is read from the DOM) ---------------- */
   var ES = {
     "skip": "Saltar a la revisión de su caso",
+    "nav.check": "Revise su caso",
+    "hero.checklink": "¿No sabe qué es? Revise su caso primero →",
     "nav.signs": "Las señales",
     "nav.measure": "La medición",
     "nav.services": "Servicios",
@@ -46,8 +48,10 @@
     "sym.vibration.d": "Un temblor que se siente en el volante o en el asiento.",
     "sym.brakes": "Ruido o sensación rara en los frenos",
     "sym.brakes.d": "Chillido, roce o un pedal que no se siente bien.",
-    "sym.flat": "Una llanta ponchada o un rin doblado",
-    "sym.flat.d": "Daño de bache, revisado caso por caso.",
+    "sym.flat": "Una llanta ponchada",
+    "sym.flat.d": "Desinflada, con fuga o que no retiene aire.",
+    "sym.rim": "Un rin doblado",
+    "sym.rim.d": "Daño de bache, revisado caso por caso.",
     "measure.folio": "Capítulo dos — La medición",
     "measure.folio.r": "Máquina de alineación JohnBean",
     "measure.title": "Después medimos. <em>Nada</em> se adivina.",
@@ -76,6 +80,12 @@
     "services.folio": "El índice — Servicios",
     "services.folio.r": "La lista completa",
     "services.title": "Seis servicios. <em>Nada</em> más, nada menos.",
+    "svc.alignment.n": "Alineación",
+    "svc.balance.n": "Balanceo",
+    "svc.brakes.n": "Frenos",
+    "svc.oil.n": "Cambio de aceite",
+    "svc.flat.n": "Reparación de ponchadura",
+    "svc.wheel.n": "Reparación de rin",
     "svc.alignment.b": "Las ruedas se miden en la máquina JohnBean y se ajustan para que el carro vaya derecho y las llantas se gasten parejo.",
     "svc.alignment.p": "Alineación normal: $100. Vehículos eléctricos, camionetas y casos especiales: pida precio.",
     "svc.balance.b": "Se colocan los contrapesos en la balanceadora para que la rueda gire suave, sin vibración cuando el camino se abre.",
@@ -139,7 +149,12 @@
   capture(EN, "data-i18n-html", true);
 
   var lang = "en";
-  try { lang = localStorage.getItem("ap2-lang") || "en"; } catch (e) { lang = "en"; }
+  try { lang = localStorage.getItem("ap2-lang") || ""; } catch (e) { lang = ""; }
+  if (!lang) {
+    /* First visit: honor the browser language instead of defaulting to EN. */
+    var nav = (navigator.language || "en").toLowerCase();
+    lang = nav.indexOf("es") === 0 ? "es" : "en";
+  }
   if (lang !== "es") lang = "en";
 
   function applyLang(next) {
@@ -164,6 +179,14 @@
     document.querySelectorAll(".svc-wa").forEach(function (a) {
       var msg = a.getAttribute(lang === "es" ? "data-wa-msg-es" : "data-wa-msg-en");
       if (msg) a.href = WA_BASE + "?text=" + encodeURIComponent(msg);
+    });
+    /* Generic WhatsApp links (hero, action bar) carry a pre-filled greeting
+       in the active language — never a bare wa.me link. */
+    var generic = lang === "es"
+      ? "Hola, Alignment Pro 2. Tengo una pregunta sobre mi carro."
+      : "Hi Alignment Pro 2, I have a question about my car.";
+    document.querySelectorAll("[data-wa-generic]").forEach(function (a) {
+      a.href = WA_BASE + "?text=" + encodeURIComponent(generic);
     });
     try { localStorage.setItem("ap2-lang", lang); } catch (e) {}
     updateStatus();
@@ -281,7 +304,18 @@
       resultBody.textContent = !state.symptom && !state.vehicle ? c.needBoth
         : !state.vehicle ? c.needVehicle : c.needSymptom;
       resultPrice.textContent = "";
-      resultWa.href = WA_BASE;
+      /* Never leave the result CTA pointing at a bare wa.me link: with a
+         symptom chosen, pre-fill the message with what we already know. */
+      if (state.symptom) {
+        var partial = lang === "es"
+          ? "Hola, Alignment Pro 2. Usé la revisión de casos de su página web. Lo que hace mi carro: " + c.symptoms[state.symptom] + "."
+          : "Hi Alignment Pro 2, I used the case checker on your website. What the car is doing: " + c.symptoms[state.symptom] + ".";
+        resultWa.href = WA_BASE + "?text=" + encodeURIComponent(partial);
+      } else {
+        resultWa.href = WA_BASE + "?text=" + encodeURIComponent(
+          lang === "es" ? "Hola, Alignment Pro 2. Tengo una pregunta sobre mi carro."
+                        : "Hi Alignment Pro 2, I have a question about my car.");
+      }
       return;
     }
     var svcKey = SYMPTOM_SERVICE[state.symptom];
@@ -325,7 +359,6 @@
   document.querySelectorAll("[data-goto-checker]").forEach(function (row) {
     row.addEventListener("click", function () {
       var sym = row.getAttribute("data-symptom");
-      if (sym === "flat") sym = "flat"; /* index row covers flat + bent rim; flat is the default */
       var chip = document.querySelector('#symptomChips .chip[data-symptom="' + sym + '"]');
       if (chip) chip.click();
       var target = document.getElementById("check");
@@ -380,6 +413,10 @@
   if (reduced || !("IntersectionObserver" in window)) {
     revealEls.forEach(function (el) { el.classList.add("in"); });
   } else {
+    /* Content is hidden (html.rv CSS) only from this line on — i.e. only
+       when this script actually runs and the observer exists. If the JS
+       fails anywhere above, nothing is ever hidden. */
+    document.documentElement.classList.add("rv");
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
         if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }

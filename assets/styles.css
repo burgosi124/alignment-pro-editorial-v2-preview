@@ -201,6 +201,14 @@ main [id], footer[id] { scroll-margin-top: 84px; }
 .status.is-closed .status-dot { background: var(--red); }
 .status-big { font-family: var(--font-d); font-weight: 800; font-size: 1.05rem; margin: 22px 0 4px; }
 .hero-ctas { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 22px; }
+.hero-checklink { margin-top: 18px; }
+.hero-checklink a {
+  font-family: var(--font-d); font-weight: 800; font-size: 0.95rem;
+  letter-spacing: 0.04em; text-transform: uppercase; text-decoration: none;
+  color: var(--red); border-bottom: 2px solid var(--red); padding-bottom: 3px;
+  transition: color .16s ease, border-color .16s ease;
+}
+.hero-checklink a:hover { color: var(--ink); border-bottom-color: var(--ink); }
 
 /* ---------- signs ---------- */
 .chapter-signs { padding-top: 30px; }
@@ -211,9 +219,9 @@ main [id], footer[id] { scroll-margin-top: 84px; }
 .sign-row {
   display: grid; grid-template-columns: 1fr auto; gap: 2px 18px; width: 100%;
   text-align: left; padding: 17px 6px; border-bottom: 1px solid var(--line);
-  transition: background .15s ease, padding-left .15s ease;
+  transition: background .15s ease, transform .15s ease;
 }
-.sign-row:hover { background: var(--paper-2); padding-left: 14px; }
+.sign-row:hover { background: var(--paper-2); transform: translateX(8px); }
 .sign-name { grid-column: 1; font-family: var(--font-d); font-weight: 800; font-size: 1.22rem; letter-spacing: -0.01em; }
 .sign-desc { grid-column: 1; color: var(--ink-soft); font-size: 0.94rem; }
 .sign-go { grid-column: 2; grid-row: 1 / span 2; align-self: center; font-size: 1.3rem; color: var(--red); font-weight: 700; }
@@ -364,11 +372,11 @@ main [id], footer[id] { scroll-margin-top: 84px; }
 
 /* ---------- reveals (JS + motion-safe only) ---------- */
 @media (prefers-reduced-motion: no-preference) {
-  html.js [data-reveal] { opacity: 0; }
-  html.js [data-reveal="rise"] { transform: translateY(22px); }
-  html.js [data-reveal="scale"] img { transform: scale(1.07); }
-  html.js [data-reveal].in { opacity: 1; transform: none; transition: opacity .8s ease, transform .8s cubic-bezier(.22,.8,.3,1); }
-  html.js [data-reveal="scale"].in img { transform: scale(1); transition: transform 1.2s cubic-bezier(.22,.8,.3,1); }
+  html.rv [data-reveal] { opacity: 0; }
+  html.rv [data-reveal="rise"] { transform: translateY(22px); }
+  html.rv [data-reveal="scale"] img { transform: scale(1.07); }
+  html.rv [data-reveal].in { opacity: 1; transform: none; transition: opacity .8s ease, transform .8s cubic-bezier(.22,.8,.3,1); }
+  html.rv [data-reveal="scale"].in img { transform: scale(1); transition: transform 1.2s cubic-bezier(.22,.8,.3,1); }
   html { scroll-behavior: smooth; }
 }
 @media (prefers-reduced-motion: reduce) {
